@@ -1,6 +1,6 @@
 import React from 'react'
 import { useRef, useState, useEffect } from 'react'
-import { ToastContainer, toast } from 'react-toastify'
+import { ToastContainer, toast, Bounce } from 'react-toastify'
 import { v4 as uuidv4 } from 'uuid';
 import 'react-toastify/dist/ReactToastify.css'
 
@@ -12,11 +12,14 @@ const Manager = () => {
 
 
     const getPasswords = async () => {
-        let req = await fetch("http://localhost:3000/")
-        let passwords = await req.json()
-        console.log(passwords)
-        setPasswordArray(passwords)
-
+        try {
+            let req = await fetch("http://localhost:3000/")
+            if (!req.ok) throw new Error(`HTTP ${req.status}`)
+            let passwords = await req.json()
+            setPasswordArray(passwords)
+        } catch (err) {
+            console.error("Failed to fetch passwords:", err)
+        }
     }
 
     useEffect(() => {
@@ -53,35 +56,43 @@ const Manager = () => {
 
     const savePassword = async () => {
         if(form.site.length >3 && form.username.length >3 && form.password.length >3){
-
-            await fetch("http://localhost:3000/", {
-                method: "DELETE",
-                headers: {
-                    "Content-Type": "application/json"
-                },
-                body: JSON.stringify({id: form.id})
-            })
-            setPasswordArray([ ...passwordArray, {...form, id: uuidv4() }])
-            await fetch("http://localhost:3000/", {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json"
-                },
-                body: JSON.stringify({...form, id: uuidv4()})
-            })
-            // localStorage.setItem("passwords", JSON.stringify([...passwordArray, {...form, id:uuidv4()} ]))
-            // console.log([...passwordArray, form]);
-            setform({ site:"", username:"", password:""})
-            toast('Password saved!', {
-                position: "top-right",
-                autoClose: 5000,
-                hideProgressBar: false,
-                closeOnClick: true,
-                pauseOnHover: true,
-                draggable: true,
-                progress: undefined,
-                theme: "dark",
-            });
+            try {
+                if (form.id) {
+                    await fetch("http://localhost:3000/", {
+                        method: "DELETE",
+                        headers: {
+                            "Content-Type": "application/json"
+                        },
+                        body: JSON.stringify({id: form.id})
+                    })
+                }
+                const newEntry = { ...form, id: uuidv4() }
+                const res = await fetch("http://localhost:3000/", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify(newEntry)
+                })
+                if (!res.ok) throw new Error(`HTTP ${res.status}`)
+                setPasswordArray([ ...passwordArray, newEntry ])
+                setform({ site:"", username:"", password:""})
+                toast('Password saved!', {
+                    position: "top-right",
+                    autoClose: 5000,
+                    hideProgressBar: false,
+                    closeOnClick: true,
+                    pauseOnHover: true,
+                    draggable: true,
+                    progress: undefined,
+                    theme: "dark",
+                });
+            } catch (err) {
+                console.error("Failed to save password:", err)
+                toast('Error: Could not save password!',{
+                    theme:"dark",
+                });
+            }
         }
         else{
             toast('Error: Password not saved!',{
@@ -139,15 +150,14 @@ const Manager = () => {
         autoClose={5000}
         hideProgressBar={false}
         newestOnTop={false}
-        closeOnclickrtl={false}
+        closeOnClick
+        rtl={false}
         pauseOnFocusLoss
         draggable
         pauseOnHover
         theme="light"
-        transition="Bounce"
+        transition={Bounce}
         />
-        {/* Same as */}
-        <ToastContainer/>
             <div className="absolute inset-0 -z-10 h-full w-full bg-green-50 bg-[linear-gradient(to_right,#8080800a_1px,transparent_1px),linear-gradient(to_bottom,#8080800a_1px,transparent_1px)] bg-[size:14px_24px]"><div className="absolute left-0 right-0 top-0 z-10 m-auto h-[m10px] w-[310px] rounded-full bg-fuchsia-400 opacity-20 blur-[100px]"></div>
             </div>
             <div className="p-3 md:mycontainer min-h-[88.2vh]">
