@@ -4,6 +4,8 @@ import { ToastContainer, toast, Bounce } from 'react-toastify'
 import { v4 as uuidv4 } from 'uuid';
 import 'react-toastify/dist/ReactToastify.css'
 
+const API_URL = (import.meta.env.VITE_API_URL || "http://localhost:3000").replace(/\/+$/, "")
+
 const Manager = () => {
     const ref = useRef();
     const passwordRef = useRef()
@@ -13,7 +15,7 @@ const Manager = () => {
 
     const getPasswords = async () => {
         try {
-            let req = await fetch("http://localhost:3000/")
+            let req = await fetch(`${API_URL}/`)
             if (!req.ok) throw new Error(`HTTP ${req.status}`)
             let passwords = await req.json()
             setPasswordArray(passwords)
@@ -58,7 +60,7 @@ const Manager = () => {
         if(form.site.length >3 && form.username.length >3 && form.password.length >3){
             try {
                 if (form.id) {
-                    await fetch("http://localhost:3000/", {
+                    await fetch(`${API_URL}/`, {
                         method: "DELETE",
                         headers: {
                             "Content-Type": "application/json"
@@ -67,7 +69,7 @@ const Manager = () => {
                     })
                 }
                 const newEntry = { ...form, id: uuidv4() }
-                const res = await fetch("http://localhost:3000/", {
+                const res = await fetch(`${API_URL}/`, {
                     method: "POST",
                     headers: {
                         "Content-Type": "application/json"
@@ -109,7 +111,7 @@ const Manager = () => {
         if(c){
             setPasswordArray(passwordArray.filter(item=>item.id!==id))
             // localStorage.setItem("passwords", JSON.stringify(passwordArray.filter(item=>item.id!==id)))
-            await fetch("http://localhost:3000/", {
+            await fetch(`${API_URL}/`, {
                 method: "DELETE",
                 headers: {
                     "Content-Type": "application/json"

@@ -62,7 +62,7 @@ app.delete("/", async (req, res) => {
 async function startServer() {
     try {
         await client.connect();
-        console.log(`Connected to MongoDB at ${url}`);
+        console.log("Connected to MongoDB");
         app.listen(port, () => {
             console.log(`PassOP backend listening on http://localhost:${port}`);
         });
